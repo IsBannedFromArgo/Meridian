@@ -1215,7 +1215,7 @@
 	taste_description = "dull plasma"
 	chemical_flags = REAGENT_CAN_BE_SYNTHESIZED
 	overdose_threshold = 40 // it takes a lot
-	chemical_flags = REAGENT_CAN_BE_SYNTHESIZED
+	// chemical_flags = REAGENT_CAN_BE_SYNTHESIZED // APHELION EDIT REMOVAL - SYNTH_WOUNDS - duplicate
 
 /datum/reagent/dinitrogen_plasmide/overdose_process(mob/living/affected_mob, seconds_per_tick, times_fired)
 	. = ..()
