@@ -1,0 +1,5 @@
+author: "vinylspiders"
+delete-after: True
+changes:
+  - bugfix: "fixes an issue where sometimes if you used a rag on an unrelated mess it would come out bloody"
+  - bugfix: "improves the appearance of skirt bulges"
