@@ -1,8 +1,0 @@
-author: "vinylspiders"
-delete-after: True
-changes:
-  - bugfix: "basic mobs with no stamina recovery of their own, like cockroaches, now get their stamina back after the regen time"
-  - bugfix: "a camera's flash now lights whatever holds the camera at that moment, not the container it was made in"
-  - bugfix: "the camera app no longer overwrites a PDA's flashlight colour and range"
-  - bugfix: "removing the Cursed quirk now removes its omen, and giving it back no longer runtimes"
-  - bugfix: "a second omen on an already cursed mob now merges with the right values"

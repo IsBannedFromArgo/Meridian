@@ -1,4 +1,0 @@
-author: "vinylspiders"
-delete-after: True
-changes:
-  - qol: "adds a \"Remember chat width\" game preference. while it is on, the divider between the map and the chat stays where you drag it across relogs"
