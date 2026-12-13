@@ -1,0 +1,5 @@
+author: "YuiY1997"
+delete-after: True
+changes:
+  - map: "adds new areas to the map, edits existing areas to fit a more fucked up and evil setting"
+  - config: "adds map to the map rotation"
