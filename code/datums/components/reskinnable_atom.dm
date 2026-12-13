@@ -121,9 +121,18 @@
 
 /// Gets a preview image for this skin based on the given atom's icon and icon_state
 /datum/atom_skin/proc/get_preview_icon(atom/for_atom)
+	// APHELION EDIT ADDITION START
+	var/target_state
+	if(new_icon_state)
+		target_state = new_icon_state
+	else if(reset_missing)
+		target_state = INITIAL_ICON_STATE(for_atom)
+	else
+		target_state = for_atom.icon_state
+	// APHELION EDIT ADDITION END
 	return image(
 		icon = new_icon || for_atom.icon,
-		icon_state = new_icon_state || for_atom.icon_state,
+		icon_state = target_state, // APHELION EDIT CHANGE - Preview the state applying this skin would give - ORIGINAL: icon_state = new_icon_state || for_atom.icon_state,
 	)
 
 /**
