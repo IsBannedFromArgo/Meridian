@@ -1,0 +1,5 @@
+author: "IsBannedFromArgo"
+delete-after: True
+changes:
+  - rscadd: "\"Sweet Bow\" and \"Back Bow\" are now reskins on the \"Large Bow\""
+  - rscdel: "Removed \"Sweet Bow\" and \"Back Bow\""
