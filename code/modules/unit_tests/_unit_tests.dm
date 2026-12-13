@@ -389,6 +389,7 @@
 // NOVA EDIT ADDITION START
 #include "~nova\accessory_layers.dm"
 #include "~nova\adult_items_kill_switch.dm"
+#include "~nova\ai_movement.dm"
 #include "~nova\augment_items.dm"
 #include "~nova\automapper.dm"
 #include "~nova\body_marking_art.dm"
@@ -438,6 +439,7 @@
 #include "~nova\runtime_ai_objectives.dm"
 #include "~nova\runtime_silicon_tracking.dm"
 #include "~nova\runtime_visual_repairs.dm"
+#include "~nova\shock_propagation.dm"
 #include "~nova\shuttle.dm"
 #include "~nova\surgery_optional_patient.dm"
 #include "~nova\symphony_whitelist.dm"
