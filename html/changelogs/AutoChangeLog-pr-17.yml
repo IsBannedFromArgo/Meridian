@@ -1,0 +1,4 @@
+author: "vinylspiders"
+delete-after: True
+changes:
+  - bugfix: "the reskin radial shows the default skin correctly on greyscale loadout items that already have a skin, such as the Giant Scarf."
