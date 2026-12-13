@@ -1,0 +1,4 @@
+author: "IsBannedFromArgo"
+delete-after: True
+changes:
+  - qol: "Your voice will now only Soapbox when stood on a CLOSED crate (Being in an open crate won't amplify your voice)"
