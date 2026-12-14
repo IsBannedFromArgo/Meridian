@@ -1,0 +1,5 @@
+author: "vinylspiders"
+delete-after: True
+changes:
+  - bugfix: "Fixed several issues with item pickup, storage, and turf effects."
+  - bugfix: "Fixed incorrect spray paint doses and condo exits."
