@@ -167,11 +167,12 @@
  * get_blood_overlay() names it, whatever sheet it's drawn from. Without a stain, nothing moves.
  *
  * Arguments:
+ * - worn_item: The item.
  * - separate: separate_worn_overlays()'s list, as build_worn_icon() adds it to the worn wrapper. It's changed in place.
  */
-/obj/item/proc/dirt_order_worn(list/separate)
-	var/list/places = dirt_stain_slot
-	dirt_stain_slot = null
+/proc/dirt_order_worn(obj/item/worn_item, list/separate)
+	var/list/places = worn_item.dirt_stain_slot
+	worn_item.dirt_stain_slot = null
 	var/slot = places[1]
 	for(var/index in length(separate) to slot + 1 step -1)
 		var/mutable_appearance/stain = separate[index]
@@ -316,7 +317,7 @@
 		var/sprite_state = sprite.icon_state
 		if(piece == DIRT_UNDERCLOTHES_UNDERWEAR && istype(penis_overlay) && isfile(sprite_icon))
 			var/datum/cut = penis_overlay.bulge_wanted_cut(body, BODY_LAYER)
-			var/cut_icon = cut && bulge_cut_sprite(sprite_icon, sprite_state, cut)
+			var/cut_icon = cut && bulge_cut_sprite(sprite_icon, sprite_state, cut, TRUE)
 			if(cut_icon)
 				sprite_icon = cut_icon
 				sprite_state = ""

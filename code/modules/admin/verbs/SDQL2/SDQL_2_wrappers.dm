@@ -52,6 +52,22 @@
 	return get_step(Ref, Dir)
 
 /proc/_hascall(object, procname)
+	// APHELION EDIT ADDITION START - PROC_OPTIMIZATIONS
+	#ifdef DEPLOY_PROC_OPTIMIZATIONS
+	if(hascall(object, procname))
+		return TRUE
+	var/static/alist/owners
+	if(isnull(owners))
+		owners = alist()
+		for(var/compiled, original_type in DEPLOY_GLOBAL_OWNERS)
+			owners[compiled] = original_type
+			owners[SOURCE_PROC_NAME(compiled)] = original_type
+	var/owner = owners[procname]
+	if(owner)
+		return istype(object, owner)
+	procname = COMPILED_PROC_NAME(procname)
+	#endif
+	// APHELION EDIT ADDITION END
 	return hascall(object, procname)
 
 /proc/_hearers(Depth = world.view, Center = usr)

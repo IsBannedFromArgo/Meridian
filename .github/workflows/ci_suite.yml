@@ -57,6 +57,27 @@ jobs:
     with:
       build_versions: ${{ needs.collect_data.outputs.required_build_versions }}
 
+  # APHELION EDIT ADDITION START - PROC_OPTIMIZATIONS
+  setup_proc_optimizations:
+    name: Compile deployment proc optimizations
+    needs: start_gate
+    uses: ./.github/workflows/setup_build_artifact.yml
+    with:
+      major: ''
+      minor: ''
+      proc_optimizations: true
+
+  test_proc_optimizations:
+    name: Test deployment proc optimizations
+    needs: [collect_data, setup_proc_optimizations]
+    uses: ./.github/workflows/run_integration_tests.yml
+    with:
+      proc_optimizations: true
+      map: runtimestation_minimal
+      map_config: ${{ needs.collect_data.outputs.map_config }}
+      max_required_byond_client: ${{ needs.collect_data.outputs.max_required_byond_client }}
+
+  # APHELION EDIT ADDITION END
   run_all_tests:
     name: Integration Tests
     needs: [collect_data, setup_build_artifacts]
@@ -89,6 +110,7 @@ jobs:
         compare_screenshots,
         compile_all_maps,
         run_all_tests,
+        test_proc_optimizations, # APHELION EDIT ADDITION - PROC_OPTIMIZATIONS
         run_alternate_tests,
         run_linters,
         check_navmap_bakes,
