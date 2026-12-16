@@ -205,7 +205,10 @@ SUBSYSTEM_DEF(economy)
 			update_alerts = TRUE
 			inflict_moneybags(moneybags)
 	earning_report += "That's all from the <i>Nanotrasen Economist Division</i>."
-	GLOB.news_network.submit_article(earning_report, "Station Earnings Report", NEWSCASTER_STATION_ANNOUNCEMENTS, null, update_alert = update_alerts)
+	//APHELION EDIT START - Economy reports to seperate channel
+	//ORIGINAL: GLOB.news_network.submit_article(earning_report, "Station Earnings Report", NEWSCASTER_STATION_ANNOUNCEMENTS, null, update_alert = update_alerts)
+	GLOB.news_network.submit_article(earning_report, "Station Earnings Report", NEWSCASTER_SECTOR_ECONOMY, null, update_alert = update_alerts)
+	//APHELION EDIT END
 	return TRUE
 
 /**
