@@ -88,9 +88,18 @@
 	active_preview_renders++
 	var/exception/failure
 	try
-		chosen.load(bottom_left)
 		if(chosen.force_condo_area)
+			chosen.load(bottom_left)
 			condo_force_areas(room)
+		else
+			// Use a separate template so real rooms keep their bluespace exits.
+			var/datum/map_template/preview = new(chosen.mappath, chosen.name, TRUE)
+			var/list/models = preview.cached_map.build_cache()
+			for(var/key in models)
+				var/list/members = models[key][1]
+				if(ispath(members[length(members) - 1], /turf/open/space))
+					members[length(members)] = /area/template_noop
+			preview.load(bottom_left)
 		. = condo_flat_render(room)
 	catch(var/exception/error)
 		failure = error

@@ -5,6 +5,11 @@ name: Run Integration Tests
 on:
   workflow_call:
     inputs:
+      # APHELION EDIT ADDITION START - PROC_OPTIMIZATIONS
+      proc_optimizations:
+        type: boolean
+        default: false
+      # APHELION EDIT ADDITION END
       map:
         required: true
         type: string
@@ -76,7 +81,7 @@ jobs:
       - name: Download build artifact
         uses: actions/download-artifact@v8
         with:
-          name: build-artifact-${{ inputs.major || env.BYOND_MAJOR }}-${{ inputs.minor || env.BYOND_MINOR }}
+          name: build-artifact-${{ inputs.proc_optimizations && 'proc-optimizations' || format('{0}-{1}', inputs.major || env.BYOND_MAJOR, inputs.minor || env.BYOND_MINOR) }} # APHELION EDIT CHANGE - PROC_OPTIMIZATIONS - ORIGINAL: name: build-artifact-${{ inputs.major || env.BYOND_MAJOR }}-${{ inputs.minor || env.BYOND_MINOR }}
           path: ./
 
       # Excluded from the above parallel group because it makes the database setup flaky. Probably something to do with IO ports being clogged
@@ -93,15 +98,25 @@ jobs:
 
       - name: Run unit tests
         id: run_tests
+        env:
+          MAP: ${{ inputs.map }}
+          MAP_CONFIG: ${{ inputs.map_config }}
         run: |
-          source $HOME/BYOND/byond/bin/byondsetup
-          bash tools/ci/run_server.sh "${{ inputs.map }}" "${{ inputs.map_config }}"
+          source "$HOME/BYOND/byond/bin/byondsetup"
+          bash tools/ci/run_server.sh "$MAP" "$MAP_CONFIG"
 
+      # APHELION EDIT ADDITION START - PROC_OPTIMIZATIONS
+      - name: Make sure the deployment proc test passed
+        if: inputs.proc_optimizations
+        run: |
+          jq -e 'any(.[]; .name == "/datum/unit_test/proc_optimizations" and .status == 0)' data/unit_tests.json
+
+      # APHELION EDIT ADDITION END
       - name: Upload screenshot tests
-        if: always()
+        if: always() && !inputs.proc_optimizations # APHELION EDIT CHANGE - PROC_OPTIMIZATIONS - ORIGINAL: if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: test-artifact-${{ inputs.map }}-${{ inputs.major || env.BYOND_MAJOR }}-${{ inputs.minor || env.BYOND_MINOR }}
+          name: test-artifact-${{ inputs.map }}-${{ inputs.major || env.BYOND_MAJOR }}-${{ inputs.minor || env.BYOND_MINOR }}-${{ inputs.max_required_byond_client }}-${{ inputs.major && 'alternate' || 'regular' }}
           path: data/screenshots_new/
           retention-days: 1
           if-no-files-found: ignore
@@ -130,8 +145,10 @@ jobs:
             echo "" >> $GITHUB_STEP_SUMMARY
           done
 
-      - name: Check client compatibility
-        if: always() && steps.compile_tests.outcome == 'success'
+      # APHELION EDIT CHANGE START - Only alternate jobs pass a version. Compile All Station Maps checks the default.
+      - name: Check alternate client compatibility
+        if: inputs.major != ''
+      # APHELION EDIT CHANGE END
         uses: tgstation/byond-client-compatibility-check@v3
         with:
           dmb-location: tgstation.dmb
