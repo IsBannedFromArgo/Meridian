@@ -1,0 +1,4 @@
+author: "IsBannedFromArgo"
+delete-after: True
+changes:
+  - bugfix: "Bitey quirk will now apply correctly to non-felinid characters with feline tongues"
