@@ -1,0 +1,4 @@
+author: "IsBannedFromArgo"
+delete-after: True
+changes:
+  - qol: "economy news has been moved to a separate \"Sector Economy Report\" newscaster channel, clearing up stocks-update spam from the Station Announcements channel"
