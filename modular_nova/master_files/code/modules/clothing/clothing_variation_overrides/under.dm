@@ -6,7 +6,7 @@
 
 /obj/item/clothing/under/costume/maid
 	gets_cropped_on_taurs = FALSE
-	supports_variations_flags = CLOTHING_DIGITIGRADE_VARIATION_NO_NEW_ICON
+	worn_icon_digi = null
 
 /obj/item/clothing/under/rank/civilian/janitor/maid
 	bodyshapes_with_variations = BODYSHAPE_CERULEAN
