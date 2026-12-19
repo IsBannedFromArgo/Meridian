@@ -8,14 +8,16 @@
  */
 
 import fs from 'node:fs';
+import os from 'node:os'; // APHELION EDIT ADDITION - DMI compression
 import path from 'node:path';
 import Bun from 'bun';
+import { isProtectedDmi, writeCutterOutput } from '../dmi/optimize.cjs'; // APHELION EDIT ADDITION - DMI compression
 import Juke from './juke/index.js';
 import { bun } from './lib/bun';
 import { DreamDaemon, DreamMaker, NamedVersionFile } from './lib/byond';
 import { downloadFile } from './lib/download';
 import { formatDeps } from './lib/helpers';
-import { prependDefines } from './lib/tgs';
+import { prepareTgs } from './lib/tgs'; // APHELION EDIT CHANGE - PROC_OPTIMIZATIONS - ORIGINAL: import { prependDefines } from './lib/tgs';
 
 export const TGS_MODE = process.env.CBT_BUILD_MODE === 'TGS';
 
@@ -47,8 +49,18 @@ const cutter_path = getCutterPath();
 
 const define_params_file = 'data/last_define_params.json';
 
+// APHELION EDIT ADDITION START - PROC_OPTIMIZATIONS
+function compileKey(defines: string[]) {
+  if (defines.includes('DEPLOY_PROC_OPTIMIZATIONS')) {
+    return JSON.stringify({ defines, globals: process.env.DEPLOY_GLOBAL_PROCS !== '0' });
+  }
+  return JSON.stringify(defines);
+}
+
+// APHELION EDIT ADDITION END
 // Have compilation defines changed since last build?
 async function defineParametersChanged(defines: string[]): Promise<boolean> {
+  /* // APHELION EDIT REMOVAL START - PROC_OPTIMIZATIONS
   const defines_string = JSON.stringify(defines);
   const params_file = Bun.file(define_params_file);
   if (!(await params_file.exists())) {
@@ -58,6 +70,11 @@ async function defineParametersChanged(defines: string[]): Promise<boolean> {
   const last_params = await params_file.text();
   await params_file.write(defines_string);
   return last_params !== defines_string;
+  */ // APHELION EDIT REMOVAL END
+  // APHELION EDIT ADDITION START - PROC_OPTIMIZATIONS
+  const params_file = Bun.file(define_params_file);
+  return !(await params_file.exists()) || (await params_file.text()) !== compileKey(defines);
+  // APHELION EDIT ADDITION END
 }
 
 export const DefineParameter = new Juke.Parameter({
@@ -163,6 +180,7 @@ export const IconCutterTarget = new Juke.Target({
       `modular_aphelion/**/*.png.toml`,
       `modular_aphelion/**/*.dmi.toml`,
       // APHELION EDIT ADDITION END
+      'tools/dmi/optimize.cjs', // APHELION EDIT ADDITION - DMI compression
       cutter_path,
     ];
     // Alright we're gonna search out any existing toml files and convert
@@ -200,17 +218,30 @@ export const IconCutterTarget = new Juke.Target({
     ];
     return folders
       .map((file) => file.replace(`.png.toml`, '.dmi'))
-      .map((file) => file.replace(`.dmi.toml`, '.png'));
+      .map((file) => file.replace(`.dmi.toml`, '.png'))
+      .filter((file) => !isProtectedDmi(file)); // APHELION EDIT ADDITION - Juke touches or creates every declared output.
   },
   executes: async () => {
-    await Juke.exec(cutter_path, [
-      '--dont-wait',
-      '--templates',
-      'cutter_templates',
-      'icons',
-      'modular_nova', // NOVA EDIT ADDITION - Making the cutter actually work
-      'modular_aphelion', // APHELION EDIT ADDITION - Include Aphelion cutter sources
-    ]);
+    // APHELION EDIT ADDITION START - Check and compress only files the cutter generated.
+    const output = fs.mkdtempSync(path.join(os.tmpdir(), 'icon-cutter-'));
+    try {
+      await Juke.exec(cutter_path, [
+        '--dont-wait',
+        '--templates',
+        'cutter_templates',
+        '--output',
+        output,
+        'icons',
+        'modular_nova', // NOVA EDIT ADDITION - Making the cutter actually work
+        'modular_aphelion', // APHELION EDIT ADDITION - Include Aphelion cutter sources
+      ]);
+      for (const file of new Bun.Glob('**/*').scanSync({ cwd: output })) {
+        writeCutterOutput(file, fs.readFileSync(path.join(output, file)));
+      }
+    } finally {
+      fs.rmSync(output, { recursive: true, force: true });
+    }
+    // APHELION EDIT ADDITION END
   },
 });
 
@@ -408,7 +439,12 @@ export const DmTarget = new Juke.Target({
     !get(SkipIconCutter) && IconCutterTarget,
     BehaviorTreeCompilerTarget,
   ],
-  inputs: [
+  inputs: ({ get }) => [ // APHELION EDIT CHANGE - PROC_OPTIMIZATIONS - ORIGINAL: inputs: [
+    // APHELION EDIT ADDITION START - PROC_OPTIMIZATIONS
+    ...(get(DefineParameter).includes('DEPLOY_PROC_OPTIMIZATIONS')
+      ? ['tools/build/lib/proc-optimizations/*.ts', 'tools/build/lib/byond.ts', 'lua/**/*.lua']
+      : []),
+    // APHELION EDIT ADDITION END
     '_maps/map_files/generic/**',
     'maps/**/*.dm',
     'code/**',
@@ -439,6 +475,10 @@ export const DmTarget = new Juke.Target({
       ignoreWarningCodes: get(NoWarningParameter),
       namedDmVersion: get(DmVersionParameter),
     });
+    // APHELION EDIT ADDITION START - PROC_OPTIMIZATIONS
+    // Save the options after DreamMaker writes the new binary.
+    await Bun.write(define_params_file, compileKey(get(DefineParameter)));
+    // APHELION EDIT ADDITION END
   },
 });
 
@@ -671,7 +711,7 @@ export const TgsTarget = new Juke.Target({
   dependsOn: [TguiTarget, TgFontTarget, PaintingStoreTarget], // APHELION EDIT CHANGE - ORIGINAL: dependsOn: [TguiTarget, TgFontTarget],
   executes: async () => {
     Juke.logger.info('Prepending TGS define');
-    prependDefines('TGS');
+    await prepareTgs(`${DME_NAME}.dme`, TGS_MODE, process.env.DEPLOY_PROC_OPTIMIZATIONS); // APHELION EDIT CHANGE - PROC_OPTIMIZATIONS - ORIGINAL: prependDefines('TGS');
   },
 });
 

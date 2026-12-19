@@ -50,6 +50,29 @@
 	var/list/arguments
 	///A weak reference to the user who triggered this callback
 	var/datum/weakref/user
+// APHELION EDIT ADDITION START - PROC_OPTIMIZATIONS
+
+/// The preprocessor uses this type only if the method stays on the object.
+/datum/callback/compiled
+
+// Only this type skips the alias lookup in New(). Subtypes use the parent proc.
+#define INVOKE_COMPILED_CALLBACK(...) \
+	if((datum_flags & DF_VAR_EDITED) || object == GLOBAL_PROC || type != /datum/callback/compiled) { return ..(); } \
+	if(user && !usr) { usr = user.resolve(); } \
+	if(!object) { return; } \
+	if(!length(args)) { return call(object, delegate)(arglist(arguments)); } \
+	if(length(arguments)) { return call(object, delegate)(arglist(arguments + args)); } \
+	return call(object, delegate)(arglist(args))
+
+/datum/callback/compiled/Invoke(...)
+	INVOKE_COMPILED_CALLBACK()
+
+/datum/callback/compiled/InvokeAsync(...)
+	set waitfor = FALSE
+	INVOKE_COMPILED_CALLBACK()
+
+#undef INVOKE_COMPILED_CALLBACK
+// APHELION EDIT ADDITION END
 
 /**
  * Create a new callback datum
@@ -60,13 +83,27 @@
  * * ... an optional list of extra arguments to pass to the proc
  */
 /datum/callback/New(thingtocall, proctocall, ...)
+	/* // APHELION EDIT REMOVAL START
 	if (thingtocall)
 		object = thingtocall
+	*/ // APHELION EDIT REMOVAL END
+	// APHELION EDIT ADDITION START - PROC_OPTIMIZATIONS
+	object = thingtocall || GLOBAL_PROC
+	#ifdef DEPLOY_PROC_OPTIMIZATIONS
+	if(type != /datum/callback/compiled && object != GLOBAL_PROC)
+		var/static/alist/aliases
+		if(isnull(aliases))
+			aliases = alist()
+			for(var/original, compiled in json_decode(file2text('artifacts/proc-optimizations/aliases.json')))
+				aliases[original] = compiled
+		proctocall = aliases[proctocall] || proctocall
+	#endif
+	// APHELION EDIT ADDITION END
 	delegate = proctocall
 	if (length(args) > 2)
 		arguments = args.Copy(3)
 	if(usr)
-		user = WEAKREF(usr)
+		user = (ismob(usr) && !QDELING(usr) && usr.weak_reference) || WEAKREF(usr) // APHELION EDIT CHANGE - Reuse a live user's weak reference. ORIGINAL: user = WEAKREF(usr)
 
 /**
  * Qdel a callback datum
@@ -92,6 +129,7 @@
  * If the datum being called on is varedited, the call is wrapped via [WrapAdminProcCall][/proc/WrapAdminProcCall]
  */
 /datum/callback/proc/Invoke(...)
+	/* // APHELION EDIT REMOVAL START
 	if(!usr)
 		var/datum/weakref/W = user
 		if(W)
@@ -100,6 +138,14 @@
 				if (length(args))
 					return world.push_usr(arglist(list(M, src) + args))
 				return world.push_usr(M, src)
+	*/ // APHELION EDIT REMOVAL END
+	// APHELION EDIT ADDITION START - BYOND keeps usr local to this call.
+	if(user && !usr)
+		usr = user.resolve()
+		// The subtype needs the saved user in its Invoke() override.
+		if(usr && type != /datum/callback && type != /datum/callback/compiled)
+			return length(args) ? Invoke(arglist(args)) : Invoke()
+	// APHELION EDIT ADDITION END
 
 	if (!object)
 		return
@@ -116,6 +162,13 @@
 		return WrapAdminProcCall(object, delegate, calling_arguments)
 	if (object == GLOBAL_PROC)
 		return call(delegate)(arglist(calling_arguments))
+	// APHELION EDIT ADDITION START - PROC_OPTIMIZATIONS
+	#ifdef DEPLOY_PROC_OPTIMIZATIONS
+	CALL_MOVED_METHOD(object, delegate, calling_arguments)
+	#endif
+	if(isnull(calling_arguments))
+		return call(object, delegate)()
+	// APHELION EDIT ADDITION END
 	return call(object, delegate)(arglist(calling_arguments))
 
 /**
@@ -129,6 +182,7 @@
 /datum/callback/proc/InvokeAsync(...)
 	set waitfor = FALSE
 
+	/* // APHELION EDIT REMOVAL START
 	if(!usr)
 		var/datum/weakref/W = user
 		if(W)
@@ -137,6 +191,14 @@
 				if (length(args))
 					return world.push_usr(arglist(list(M, src) + args))
 				return world.push_usr(M, src)
+	*/ // APHELION EDIT REMOVAL END
+	// APHELION EDIT ADDITION START - BYOND keeps usr local to this call.
+	if(user && !usr)
+		usr = user.resolve()
+		// The subtype needs the saved user in its Invoke() override.
+		if(usr && type != /datum/callback && type != /datum/callback/compiled)
+			return length(args) ? Invoke(arglist(args)) : Invoke()
+	// APHELION EDIT ADDITION END
 
 	if (!object)
 		return
@@ -153,6 +215,13 @@
 		return WrapAdminProcCall(object, delegate, calling_arguments)
 	if (object == GLOBAL_PROC)
 		return call(delegate)(arglist(calling_arguments))
+	// APHELION EDIT ADDITION START - PROC_OPTIMIZATIONS
+	#ifdef DEPLOY_PROC_OPTIMIZATIONS
+	CALL_MOVED_METHOD(object, delegate, calling_arguments)
+	#endif
+	if(isnull(calling_arguments))
+		return call(object, delegate)()
+	// APHELION EDIT ADDITION END
 	return call(object, delegate)(arglist(calling_arguments))
 
 /**

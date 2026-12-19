@@ -4,7 +4,7 @@ set -euo pipefail
 MAP=$1
 MAP_CONFIG=${2:-""}
 
-echo Testing $MAP
+echo "Testing $MAP"
 
 tools/deploy.sh ci_test
 
@@ -18,7 +18,7 @@ if [ -n "$MAP_CONFIG" ]; then
 fi
 
 #set the map
-cp _maps/map_jsons/$MAP.json ci_test/data/next_map.json
+cp "_maps/map_jsons/$MAP.json" ci_test/data/next_map.json
 
 cd ci_test
 DreamDaemon tgstation.dmb -close -trusted -verbose -params "log-directory=ci"
@@ -28,7 +28,7 @@ cd ..
 mkdir -p data
 if [ -d "ci_test/data/screenshots_new" ]; then
     mkdir -p data/screenshots_new
-    cp -r ci_test/data/screenshots_new data/screenshots_new
+    cp -R ci_test/data/screenshots_new data/screenshots_new
 fi
 cp ci_test/data/unit_tests.json data/unit_tests.json
 

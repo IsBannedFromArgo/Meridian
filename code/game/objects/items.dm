@@ -590,7 +590,7 @@ GAME_VERB_SRC(/obj/item, move_to_top, oview(1), "Move To Top", null)
 			storage_turf = get_turf(loc)
 		if(!loc.atom_storage.remove_single(user, src, user, silent = TRUE))
 			return
-	if(QDELETED(src)) //moving it out of the storage destroyed it.
+	if(QDELETED(src) || (!outside_storage && loc != user)) // APHELION EDIT CHANGE - ORIGINAL: if(QDELETED(src)) //moving it out of the storage destroyed it.
 		return
 
 	if(storage_turf)
@@ -598,15 +598,25 @@ GAME_VERB_SRC(/obj/item, move_to_top, oview(1), "Move To Top", null)
 
 	if(throwing)
 		throwing.finalize(FALSE)
+	var/atom/pickup_location = loc // APHELION EDIT ADDITION
 	if(loc == user && outside_storage)
 		if(!can_mob_unequip(user) || !user.temporarilyRemoveItemFromInventory(src))
 			return
+		// APHELION EDIT ADDITION START
+		if(QDELETED(src) || loc != pickup_location)
+			return
+		// APHELION EDIT ADDITION END
 
 	. = FALSE
 	pickup(user)
+	// APHELION EDIT ADDITION START
+	if(QDELETED(src) || loc != pickup_location)
+		return TRUE
+	// APHELION EDIT ADDITION END
 	add_fingerprint(user)
 	if(!user.put_in_active_hand(src, ignore_animation = !outside_storage))
-		user.dropItemToGround(src)
+		if(!QDELETED(src) && loc == pickup_location) // APHELION EDIT ADDITION
+			user.dropItemToGround(src)
 		return TRUE
 
 /// Called when a mob is manually attempting to unequip the item
@@ -1251,9 +1261,9 @@ GAME_VERB_SRC(/obj/item, verb_pickup, oview(1), "Pick up", null)
 				mineral_scan_pulse(get_turf(user), SKILL_LEVEL_JOURNEYMAN - 2, scanner = src) //SKILL_LEVEL_JOURNEYMAN = 3 So to get range of 1+ we have to subtract 2 from it,.
 
 	//NOVA EDIT ADDITION START: Construction Skill
-	var/construction_tools = list(TOOL_CROWBAR, TOOL_MULTITOOL, TOOL_SCREWDRIVER, TOOL_WIRECUTTER, TOOL_WRENCH, TOOL_WELDER)
-	for(var/checking_behavior in construction_tools)
-		if(tool_behaviour == checking_behavior)
+	#define CONSTRUCTION_SKILL_TOOLS TOOL_CROWBAR, TOOL_MULTITOOL, TOOL_SCREWDRIVER, TOOL_WIRECUTTER, TOOL_WRENCH, TOOL_WELDER
+	switch(tool_behaviour)
+		if(CONSTRUCTION_SKILL_TOOLS)
 			skill_modifier = user.mind?.get_skill_modifier(/datum/skill/construction, SKILL_SPEED_MODIFIER)
 	//NOVA EDIT ADDITION END
 	delay *= toolspeed * skill_modifier
@@ -1284,9 +1294,10 @@ GAME_VERB_SRC(/obj/item, verb_pickup, oview(1), "Pick up", null)
 	if(delay >= MIN_TOOL_SOUND_DELAY)
 		play_tool_sound(target, volume)
 	//NOVA EDIT ADDITION START: Construction Skill
-	for(var/checking_behavior in construction_tools)
-		if(tool_behaviour == checking_behavior)
+	switch(tool_behaviour)
+		if(CONSTRUCTION_SKILL_TOOLS)
 			user.mind?.adjust_experience(/datum/skill/construction, 2)
+	#undef CONSTRUCTION_SKILL_TOOLS
 	//NOVA EDIT STOP: Construction Skill
 	return TRUE
 

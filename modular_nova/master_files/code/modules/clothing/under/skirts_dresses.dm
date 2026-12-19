@@ -45,8 +45,8 @@
 	name = "swept skirt"
 	desc = "Formal skirt."
 	icon_state = "skirt_swept"
-	worn_icon_digi = null
-	supports_variations_flags = CLOTHING_DIGITIGRADE_VARIATION_NO_NEW_ICON
+	supports_variations_flags = CLOTHING_DIGITIGRADE_VARIATION
+	bodyshapes_with_variations = NONE
 	body_parts_covered = GROIN
 
 /obj/item/clothing/under/dress/skirt/nova/striped_skirt
@@ -109,7 +109,7 @@
 	greyscale_config = /datum/greyscale_config/lone_skirt
 	greyscale_config_worn = /datum/greyscale_config/lone_skirt/worn
 	greyscale_colors = "#5f534a"
-	supports_variations_flags = CLOTHING_BIG_LEGS_MASK
+	supports_variations_flags = CLOTHING_BIG_LEGS_SKIRT_MASK
 	flags_1 = IS_PLAYER_COLORABLE_1
 
 /obj/item/clothing/under/dress/skirt/nova/medium

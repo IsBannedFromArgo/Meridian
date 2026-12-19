@@ -161,8 +161,18 @@ GLOBAL_LIST_INIT(wire_node_generating_types, typecacheof(list(
 	if(!powernet || damage_flag != BOMB)
 		return ..()
 
+	/* // APHELION EDIT REMOVAL START
 	powernet.propagate_light_flicker(src)
 	return ..()
+	*/ // APHELION EDIT REMOVAL END
+	// APHELION EDIT ADDITION START
+	// Delete the cable before the light loop can yield.
+	var/datum/powernet/affected_powernet = powernet
+	var/turf/flicker_source = get_turf(src)
+	. = ..()
+	if(!QDELETED(affected_powernet))
+		affected_powernet.propagate_light_flicker(flicker_source)
+	// APHELION EDIT ADDITION END
 
 /obj/structure/cable/run_atom_armor(damage_amount, damage_type, damage_flag, attack_dir, armour_penetration)
 	if(damage_flag == BOMB && HAS_TRAIT(src, TRAIT_UNDERFLOOR))
@@ -259,8 +269,10 @@ GLOBAL_LIST_INIT(wire_node_generating_types, typecacheof(list(
 		var/inverse = REVERSE_DIR(picked_dir)
 		if (!isnull(other_cable) && (other_cable.linked_dirs & inverse))
 			other_cable.linked_dirs &= ~inverse
+			other_cable.powernet?.meter?.wiring_changed() // APHELION EDIT ADDITION - POWER_MONITOR
 			other_cable.update_appearance(UPDATE_ICON)
 	connect_cable(TRUE)
+	powernet?.meter?.wiring_changed() // APHELION EDIT ADDITION - POWER_MONITOR
 	return ITEM_INTERACT_SUCCESS
 
 /obj/structure/cable/multitool_act(mob/living/user, obj/item/tool)

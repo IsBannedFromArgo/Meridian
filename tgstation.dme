@@ -29,6 +29,13 @@
 // modular_aphelion\modules\bug_reporting\code\bug_reporting_screenshot.dm
 // modular_aphelion\modules\bug_reporting\code\bug_reporting_view.dm
 // APHELION EDIT ADDITION END - BUG_REPORTING
+// APHELION EDIT ADDITION START - POWER_MONITOR
+// Keep ownership outside the generated includes so Dream Maker preserves it.
+// modular_aphelion\modules\power_monitor\code\power_allocation.dm
+// modular_aphelion\modules\power_monitor\code\power_map.dm
+// modular_aphelion\modules\power_monitor\code\power_meter.dm
+// modular_aphelion\modules\power_monitor\code\power_monitor.dm
+// APHELION EDIT ADDITION END - POWER_MONITOR
 // BEGIN_INCLUDE
 #include "__odlint.dm"
 #include "_maps\_basemap.dm"
@@ -2531,6 +2538,8 @@
 #include "code\datums\wounds\loss.dm"
 #include "code\datums\wounds\pierce.dm"
 #include "code\datums\wounds\slash.dm"
+#include "code\datums\wounds\robot\robotic_blunt.dm"
+#include "code\datums\wounds\robot\robotic_burns.dm"
 #include "code\datums\wounds\scars\_scars.dm"
 #include "code\datums\wounds\scars\_static_scar_data.dm"
 #include "code\game\atoms_movable.dm"
@@ -7446,6 +7455,7 @@
 #include "modular_aphelion\modules\bulge\code\cut_cover.dm"
 #include "modular_aphelion\modules\bulge\code\families.dm"
 #include "modular_aphelion\modules\bulge\code\garment_families.dm"
+#include "modular_aphelion\modules\bulge\code\hem.dm"
 #include "modular_aphelion\modules\bulge\code\interaction_text.dm"
 #include "modular_aphelion\modules\bulge\code\look.dm"
 #include "modular_aphelion\modules\bulge\code\print_derivation.dm"
@@ -7465,6 +7475,7 @@
 #include "modular_aphelion\modules\chastity\code\chastity_key.dm"
 #include "modular_aphelion\modules\chastity\code\chastity_prefs.dm"
 #include "modular_aphelion\modules\chastity\code\chastity_types.dm"
+#include "modular_aphelion\modules\chat_width\code\preferences.dm"
 #include "modular_aphelion\modules\custom_sprites\code\achievements.dm"
 #include "modular_aphelion\modules\custom_sprites\code\appearance.dm"
 #include "modular_aphelion\modules\custom_sprites\code\appendages.dm"
@@ -7539,6 +7550,7 @@
 #include "modular_aphelion\modules\dirt\code\taur_overlay.dm"
 #include "modular_aphelion\modules\dirt\code\worn.dm"
 #include "modular_aphelion\modules\edible_vermin\code\edible_vermin.dm"
+#include "modular_aphelion\modules\egg_separation\code\eggs.dm"
 #include "modular_aphelion\modules\fitness\code\female_cut.dm"
 #include "modular_aphelion\modules\fitness\code\fitness_body.dm"
 #include "modular_aphelion\modules\fitness\code\fitness_limbs.dm"
@@ -7575,6 +7587,8 @@
 #include "modular_aphelion\modules\meridian_ui\code\computer.dm"
 #include "modular_aphelion\modules\meridian_ui\code\preferences.dm"
 #include "modular_aphelion\modules\meridian_ui\code\tgui.dm"
+#include "modular_aphelion\modules\metamorphicstation\metamorphic_turfs.dm"
+#include "modular_aphelion\modules\oven_tray\code\oven_tray.dm"
 #include "modular_aphelion\modules\painting_gallery\code\achievements.dm"
 #include "modular_aphelion\modules\painting_gallery\code\admin.dm"
 #include "modular_aphelion\modules\painting_gallery\code\art_galaxy.dm"
@@ -7585,6 +7599,10 @@
 #include "modular_aphelion\modules\painting_gallery\code\nova_import.dm"
 #include "modular_aphelion\modules\painting_gallery\code\painting_achievements.dm"
 #include "modular_aphelion\modules\painting_gallery\code\painting_store.dm"
+#include "modular_aphelion\modules\power_monitor\code\power_allocation.dm"
+#include "modular_aphelion\modules\power_monitor\code\power_map.dm"
+#include "modular_aphelion\modules\power_monitor\code\power_meter.dm"
+#include "modular_aphelion\modules\power_monitor\code\power_monitor.dm"
 #include "modular_aphelion\modules\species_page\code\species_families.dm"
 #include "modular_aphelion\modules\species_page\code\species_holidays.dm"
 #include "modular_aphelion\modules\species_page\code\species_page.dm"
@@ -9360,16 +9378,11 @@
 #include "modular_nova\modules\medical\code\wounds\medicine_reagents.dm"
 #include "modular_nova\modules\medical\code\wounds\muscle.dm"
 #include "modular_nova\modules\medical\code\wounds\wound_effects.dm"
-#include "modular_nova\modules\medical\code\wounds\synth\medicine_reagents.dm"
-#include "modular_nova\modules\medical\code\wounds\synth\robotic_burns.dm"
+#include "modular_nova\modules\medical\code\wounds\synth\robotic_blunt_tg.dm"
+#include "modular_nova\modules\medical\code\wounds\synth\robotic_burns_tg.dm"
 #include "modular_nova\modules\medical\code\wounds\synth\robotic_muscle.dm"
 #include "modular_nova\modules\medical\code\wounds\synth\robotic_pierce.dm"
 #include "modular_nova\modules\medical\code\wounds\synth\robotic_slash.dm"
-#include "modular_nova\modules\medical\code\wounds\synth\blunt\robotic_blunt.dm"
-#include "modular_nova\modules\medical\code\wounds\synth\blunt\robotic_blunt_T1.dm"
-#include "modular_nova\modules\medical\code\wounds\synth\blunt\robotic_blunt_T2.dm"
-#include "modular_nova\modules\medical\code\wounds\synth\blunt\robotic_blunt_T3.dm"
-#include "modular_nova\modules\medical\code\wounds\synth\blunt\secures_internals.dm"
 #include "modular_nova\modules\medical_combitool\code\medical_combitool.dm"
 #include "modular_nova\modules\medical_designs\medical_designs.dm"
 #include "modular_nova\modules\medievalcrate\code\vintageitems.dm"
