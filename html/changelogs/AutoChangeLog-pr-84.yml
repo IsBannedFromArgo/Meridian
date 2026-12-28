@@ -1,0 +1,4 @@
+author: "vinylspiders"
+delete-after: True
+changes:
+  - server: "Reduced character preview processing when no previews are waiting for work."
