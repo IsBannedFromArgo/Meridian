@@ -1,0 +1,4 @@
+author: "vinylspiders"
+delete-after: True
+changes:
+  - bugfix: "Moth eyes no longer disappear when changing or clearing a head augment."
